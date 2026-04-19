@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diana's Birthday Experience</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #050505;
+            --accent: #ff3e3e;
+            --text-main: #ffffff;
+            --text-sub: rgba(255, 255, 255, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        .hidden { display: none !important; opacity: 0; }
+
+        .scene {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 18px 45px;
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            text-transform: uppercase;
+            backdrop-filter: blur(5px);
+        }
+
+        button:hover {
+            background: white;
+            color: black;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        #start-screen {
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        .soft-glow {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 5vw, 3rem);
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+            animation: textPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { opacity: 0.6; text-shadow: 0 0 10px rgba(255,255,255,0); }
+            50% { opacity: 1; text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+        }
+
+        #experience-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000; /* Ensures black bars for 'contain' logic */
+        }
+
+        .video-wrap {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* MOBILE RESPONSIVE FIX: NO CROPPING */
+        #intro-image {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Shows full photo without cropping */
+            opacity: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        #cinema-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Shows full video frame without zooming */
+            opacity: 0;
+            filter: brightness(0.7) contrast(1.1);
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        #lyric-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        #lyric-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 7vw, 4rem);
+            font-style: italic;
+            font-weight: 700;
+            opacity: 0;
+            text-align: center;
+            padding: 0 10%;
+            text-shadow: 0 0 15px rgba(0,0,0,0.8);
+        }
+
+        #wish-scene {
+            z-index: 20;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(15px);
+        }
+
+        .wish-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 2rem;
+            padding: 0 20px;
+        }
+
+        #final-scene {
+            z-index: 30;
+            background: black;
+            overflow: hidden;
+        }
+
+        .final-text {
+            position: relative;
+            z-index: 35;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 9vw, 5rem);
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #ff8a8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .final-subtext {
+            position: relative;
+            z-index: 35;
+            color: var(--text-sub);
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 3rem;
+            padding: 0 20px;
+        }
+
+        #fireworks-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 31;
+            pointer-events: none;
+        }
+
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 35px;
+            height: 45px;
+            background: var(--accent);
+            border-radius: 50%;
+            z-index: 32;
+            opacity: 0.7;
+        }
+
+        .controls {
+            position: relative;
+            z-index: 40;
+            display: flex;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <section id="start-screen" class="scene">
+        <h2 class="soft-glow">Happy Birthday, Diana</h2>
+        <button id="start-btn">Unlock Experience</button>
+    </section>
+
+    <main id="experience-container" class="hidden">
+        
+        <div class="video-wrap">
+            <img id="intro-image" src="video 1.png" />
+            <video id="cinema-video" muted playsinline></video>
+            <div class="vignette"></div>
+        </div>
+
+        <div id="lyric-overlay">
+            <h1 id="lyric-text"></h1>
+        </div>
+
+        <div id="wish-scene" class="scene hidden">
+            <h2 class="wish-title">Close your eyes and make a wish...</h2>
+            <button id="wish-btn">I've Made My Wish</button>
+        </div>
+
+        <div id="final-scene" class="scene hidden">
+            <canvas id="fireworks-canvas"></canvas>
+            <h1 class="final-text">Happy Birthday, Diana❤️</h1>
+            <p class="final-subtext">Some moments don't repeat... but this one will stay.</p>
+            
+            <div class="controls">
+                <button onclick="location.reload()">▶ Replay</button>
+                <button id="toggle-audio">🔊 Mute</button>
+            </div>
+        </div>
+
+    </main>
+
+    <audio id="bg-music" src="girl on fire.mp3" preload="auto"></audio>
+
+    <script>
+        const TIMELINE = [
+            { time: 9.0, text: "She’s just a girl...", type: "lyric" },
+            { time: 13.5, text: "She’s on fire 🔥", type: "lyric" },
+            { time: 16.0, text: "Happy Birthday, Diana❤️", type: "lyric" },
+            { time: 20.5, text: "Let’s start the movie", type: "lyric" },
+            { time: 12.0, type: "start_video", videoIndex: 0 },
+            { time: 22.0, type: "next_video", videoIndex: 1 },
+            { time: 32.0, type: "next_video", videoIndex: 2 },
+            { time: 45.0, type: "wish_moment" }
+        ];
+
+        const videos = ["video 1.png", "video 3.mp4", "video 4.mp4"];
+        const audio = document.getElementById('bg-music');
+        const videoElement = document.getElementById('cinema-video');
+        const lyricText = document.getElementById('lyric-text');
+        const container = document.getElementById('experience-container');
+        const introImage = document.getElementById('intro-image');
+        
+        let currentEventIndex = 0;
+        let isMuted = false;
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            gsap.to("#start-screen", { 
+                opacity: 0, 
+                duration: 2, 
+                onComplete: () => {
+                    document.getElementById('start-screen').classList.add('hidden');
+                    container.classList.remove('hidden');
+                    gsap.to(container, { opacity: 1, duration: 2 });
+                    gsap.to(introImage, { opacity: 1, duration: 2 });
+                    audio.play();
+                    startTimelineTracking();
+                }
+            });
+        });
+
+        function startTimelineTracking() {
+            audio.ontimeupdate = () => {
+                const currentTime = audio.currentTime;
+                let nextEvent = TIMELINE[currentEventIndex];
+                if (nextEvent && currentTime >= nextEvent.time) {
+                    handleEvent(nextEvent);
+                    currentEventIndex++;
+                }
+            };
+        }
+
+        function handleEvent(event) {
+            switch (event.type) {
+                case "lyric": showLyric(event.text); break;
+                case "start_video": playVideo(event.videoIndex); break;
+                case "next_video": transitionVideo(event.videoIndex); break;
+                case "wish_moment": triggerWishScene(); break;
+            }
+        }
+
+        function showLyric(text) {
+            lyricText.innerText = text;
+            const tl = gsap.timeline();
+            tl.fromTo("#lyric-text", 
+                { opacity: 0, y: 20, filter: "blur(10px)" }, 
+                { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.2, ease: "power2.out" }
+            )
+            .to("#lyric-text", 
+                { opacity: 0, y: -20, filter: "blur(5px)", duration: 1, delay: 1.5, ease: "power2.in" }
+            );
+        }
+
+        function playVideo(index) {
+            if(!videos[index]) return;
+            if(introImage) {
+                gsap.to(introImage, { 
+                    opacity: 0, 
+                    duration: 1.5, 
+                    onComplete: () => introImage.style.display = 'none' 
+                });
+            }
+            videoElement.src = videos[index];
+            videoElement.load();
+            videoElement.onloadeddata = () => {
+                videoElement.play().catch(e => console.error(e));
+                gsap.to(videoElement, { opacity: 0.7, duration: 2 });
+            };
+        }
+
+        function transitionVideo(index) {
+            if(!videos[index]) return;
+            gsap.to(videoElement, { opacity: 0, duration: 1, onComplete: () => {
+                videoElement.src = videos[index];
+                videoElement.load();
+                videoElement.onloadeddata = () => {
+                    videoElement.play().catch(e => console.error(e));
+                    gsap.to(videoElement, { opacity: 0.7, duration: 1 });
+                };
+            }});
+        }
+
+        function triggerWishScene() {
+            gsap.to(audio, { volume: 0.3, duration: 2 });
+            const wishScene = document.getElementById('wish-scene');
+            wishScene.classList.remove('hidden');
+            gsap.fromTo(wishScene, { opacity: 0 }, { opacity: 1, duration: 2 });
+        }
+
+        document.getElementById('wish-btn').addEventListener('click', () => {
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed';
+            flash.style.inset = 0;
+            flash.style.background = 'white';
+            flash.style.zIndex = 100;
+            document.body.appendChild(flash);
+            gsap.to(flash, { opacity: 0, duration: 2, onComplete: () => flash.remove() });
+            
+            gsap.to("#wish-scene", { opacity: 0, duration: 1, onComplete: () => {
+                document.getElementById('wish-scene').classList.add('hidden');
+                showFinalScene();
+            }});
+        });
+
+        function showFinalScene() {
+            gsap.to(audio, { volume: 1, duration: 3 });
+            const final = document.getElementById('final-scene');
+            final.classList.remove('hidden');
+            gsap.fromTo(final, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 3, ease: "power3.out" });
+            startFireworks();
+            startBalloons();
+        }
+
+        function startBalloons() {
+            const colors = ['#ff3e3e', '#ff8a8a', '#ffffff', '#ffd1d1'];
+            for(let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const b = document.createElement('div');
+                    b.className = 'balloon';
+                    b.style.left = Math.random() * 90 + 'vw';
+                    b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    document.getElementById('final-scene').appendChild(b);
+                    gsap.to(b, {
+                        bottom: '120vh',
+                        x: (Math.random() - 0.5) * 100,
+                        duration: 8 + Math.random() * 4,
+                        ease: "none",
+                        onComplete: () => b.remove()
+                    });
+                }, i * 800);
+            }
+            setTimeout(startBalloons, 10000);
+        }
+
+        function startFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+            function createFirework() {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height / 2);
+                const color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                for(let i = 0; i < 30; i++) {
+                    particles.push({
+                        x, y,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: (Math.random() - 0.5) * 6,
+                        alpha: 1,
+                        color
+                    });
+                }
+            }
+            function animate() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, i) => {
+                    p.x += p.vx; p.y += p.vy;
+                    p.alpha -= 0.015;
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, 2.5, 2.5);
+                    if(p.alpha <= 0) particles.splice(i, 1);
+                });
+                if(Math.random() < 0.08) createFirework();
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        document.getElementById('toggle-audio').addEventListener('click', function() {
+            isMuted = !isMuted;
+            audio.muted = isMuted;
+            this.innerText = isMuted ? "🔇 Unmute" : "🔊 Mute";
+        });
+    </script>
+</body>
+</html>
